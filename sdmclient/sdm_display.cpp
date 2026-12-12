@@ -918,6 +918,17 @@ void SDMDisplay::BuildLayerStack() {
       layer_stack_.flags.hdr_present = true;
     }
 
+    // The DPU dims extended range layers when there is no HDR headroom, so
+    // leave them to GPU composition.
+    if (IsExtendedRange(layer->input_buffer)) {
+      layer->flags.skip = true;
+      DLOGV_IF(kTagClient,
+               "Layer [%" PRIu64
+               "] marked as skip due to extended range "
+               "for display [%" PRIu64 "]-[%" PRIu32 "]",
+               sdm_layer->GetId(), id_, type_);
+    }
+
     if (game_supported_ && (sdm_layer->GetType() == kLayerGame) && !hdr_layer) {
       layer->flags.is_game = true;
       layer->input_buffer.flags.game = true;
